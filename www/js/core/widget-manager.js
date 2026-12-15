@@ -380,6 +380,14 @@ function openWidgetSettings() {
         <button class="ws-action-btn" onclick="wsSelectAll(false)">Убрать все</button>
       </div>
       <div class="ws-list" id="ws-list">${items}</div>
+      <div class="ws-sync">
+        <div class="ws-sync-title">☁ Синхронизация устройств</div>
+        <div class="ws-sync-status" id="cs-status">…</div>
+        <div class="ws-actions">
+          <button class="ws-action-btn" id="cs-upload" onclick="cloudSyncUpload()">⬆ Отправить на сервер</button>
+          <button class="ws-action-btn" id="cs-download" onclick="cloudSyncDownload()">⬇ Загрузить с сервера</button>
+        </div>
+      </div>
       <div class="ws-footer">
         <button class="ws-save-btn" onclick="saveWidgetSettingsFromPanel()">Сохранить</button>
       </div>
@@ -387,6 +395,7 @@ function openWidgetSettings() {
 
   document.body.appendChild(overlay);
   initWsDragAndDrop();
+  refreshServerMeta();
 }
 
 function closeWidgetSettings() {

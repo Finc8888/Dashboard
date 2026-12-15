@@ -698,6 +698,25 @@ body.zen-active .history-panel { display: none !important; }
   padding: 10px 20px;
   border-bottom: 1px solid var(--border);
 }
+
+/* ── Cloud Sync ─────────────────────────────────────────────────── */
+.ws-sync {
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-soft, rgba(255, 255, 255, 0.02));
+}
+.ws-sync-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text, #c9d1d9);
+  margin-bottom: 6px;
+}
+.ws-sync-status {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 8px;
+  min-height: 14px;
+}
 .ws-action-btn {
   font-size: 11px;
   font-weight: 600;
