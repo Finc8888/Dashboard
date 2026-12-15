@@ -11,7 +11,7 @@ const _mpS = { data: null, loading: false, error: null };
 async function mpLoad() {
   _mpS.loading = true;
   _mpS.error = null;
-  mpRender();
+  renderMonthlyPayments();
   try {
     const r = await fetch(MP_DATA_URL, { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -21,7 +21,7 @@ async function mpLoad() {
     _mpS.error = e.message;
   }
   _mpS.loading = false;
-  mpRender();
+  renderMonthlyPayments();
 }
 
 function mpRowHtml(r) {
