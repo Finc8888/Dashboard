@@ -388,6 +388,16 @@ function openWidgetSettings() {
           <button class="ws-action-btn" id="cs-download" onclick="cloudSyncDownload()">⬇ Загрузить с сервера</button>
         </div>
       </div>
+      <div class="ws-sync">
+        <div class="ws-sync-title">🔑 Смена пароля</div>
+        <input type="password" class="ws-pass-input" id="pw-current" placeholder="Текущий пароль" autocomplete="current-password" />
+        <input type="password" class="ws-pass-input" id="pw-new" placeholder="Новый пароль (мин. 6 символов)" autocomplete="new-password" />
+        <input type="password" class="ws-pass-input" id="pw-new2" placeholder="Новый пароль ещё раз" autocomplete="new-password" />
+        <div class="ws-sync-status" id="pw-status"></div>
+        <div class="ws-actions">
+          <button class="ws-action-btn" id="pw-submit" onclick="changeOwnPassword()">Сменить пароль</button>
+        </div>
+      </div>
       <div class="ws-footer">
         <button class="ws-save-btn" onclick="saveWidgetSettingsFromPanel()">Сохранить</button>
       </div>
