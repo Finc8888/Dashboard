@@ -16,20 +16,29 @@ function updateNotifBtn() {
   const btn   = document.getElementById('notif-btn');
   const icon  = document.getElementById('notif-icon');
   const label = document.getElementById('notif-label');
+  const sw    = document.getElementById('browser-notif-toggle');
+  const setSwitch = (txt, cls) => {
+    if (!sw) return;
+    sw.textContent = txt;
+    sw.className = 'notif-panel-toggle' + (cls ? ' ' + cls : '');
+  };
   if (!('Notification' in window) || Notification.permission === 'denied') {
     btn.className = 'notif-btn denied';
     icon.textContent = '🔕';
     label.textContent = 'заблокировано';
+    setSwitch('🔕 браузерные: заблокировано', 'denied');
     return;
   }
   if (notifEnabled && Notification.permission === 'granted') {
     btn.className = 'notif-btn enabled';
     icon.textContent = '🔔';
     label.textContent = 'уведомления вкл';
+    setSwitch('🔔 браузерные: вкл', 'enabled');
   } else {
     btn.className = 'notif-btn';
     icon.textContent = '🔔';
     label.textContent = 'уведомления';
+    setSwitch('🔔 браузерные: выкл', '');
   }
 }
 

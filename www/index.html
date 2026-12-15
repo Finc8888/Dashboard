@@ -82,9 +82,10 @@
     </div>
   </div>
   <div class="header-actions">
-    <button class="notif-btn" id="notif-btn" onclick="toggleNotifications()">
+    <button class="notif-btn" id="notif-btn" onclick="toggleNotifPanel()" title="Центр уведомлений">
       <span id="notif-icon">🔔</span>
       <span class="notif-label" id="notif-label">уведомления</span>
+      <span class="notif-badge" id="notif-badge" style="display:none"></span>
     </button>
     <button class="zen-btn" id="zen-btn" onclick="toggleZenMode()" title="Фокус-режим (F)">🎯</button>
     <button class="zen-btn dayoff-btn" id="dayoff-btn" onclick="toggleDayOff()" title="Выходной день (O)">🏖</button>
@@ -98,6 +99,16 @@
   <div class="projects-nav-label">Проекты</div>
   <div class="projects-nav-list" id="projects-nav-list"></div>
 </nav>
+
+<!-- Notification center panel (колокольчик) -->
+<div class="notif-panel" id="notif-panel" style="display:none">
+  <div class="notif-panel-head">
+    <span class="notif-panel-title">Центр уведомлений</span>
+    <button class="notif-panel-toggle" id="browser-notif-toggle" onclick="toggleNotifications()">🔔 браузерные: …</button>
+    <button class="notif-panel-close" onclick="toggleNotifPanel()" title="Закрыть">✕</button>
+  </div>
+  <div class="notif-panel-list" id="notif-panel-list"></div>
+</div>
 
 <!-- Widget empty state -->
 <div class="widgets-empty" id="widgets-empty" style="display:none">
@@ -716,6 +727,7 @@
 <!-- Core (post-widget, depends on widget functions) -->
 <script src="js/core/projects.js"></script>
 <script src="js/core/clock-notif.js"></script>
+<script src="js/core/notify-center.js"></script>
 <script src="js/core/zen-mode.js"></script>
 <script src="js/core/keyboard.js"></script>
 <script src="js/core/briefing.js"></script>
