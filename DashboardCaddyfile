@@ -30,4 +30,12 @@
         rewrite * /records_sorted.csv
         file_server
     }
+
+    # Виджет «Ежемесячные платежи» — генерируется payments_dashboard.py (TARS)
+    handle /data/monthly_payments.json {
+        root * /srv/5run
+        rewrite * /monthly_payments.json
+        file_server
+        header Cache-Control "no-cache, must-revalidate"
+    }
 }
