@@ -1,0 +1,56 @@
+/* ── Monthly Payments Widget ─────────────────────────────────────────── */
+.mp-month {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text, #c9d1d9);
+  margin-bottom: 8px;
+}
+.mp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.mp-table td {
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.06));
+  vertical-align: top;
+}
+.mp-icon { width: 26px; text-align: center; }
+.mp-name { color: var(--text, #c9d1d9); }
+.mp-amount {
+  white-space: nowrap;
+  text-align: right;
+  color: var(--text, #c9d1d9);
+  font-variant-numeric: tabular-nums;
+}
+.mp-status { width: 30px; text-align: center; }
+.mp-row.mp-paid .mp-name,
+.mp-row.mp-paid .mp-amount { color: var(--muted, #8b949e); }
+.mp-row.mp-overdue .mp-name { color: #f0883e; }
+.mp-unknown { color: #f0883e; font-style: italic; }
+.mp-summary {
+  margin-top: 10px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted, #8b949e);
+}
+.mp-summary .mp-main { font-weight: 600; color: var(--text, #c9d1d9); }
+.mp-summary .mp-sub { padding-left: 14px; }
+.mp-updated {
+  margin-top: 6px;
+  font-size: 10px;
+  color: var(--muted, #6e7681);
+  text-align: right;
+}
+.mp-note { font-size: 12px; color: var(--muted, #8b949e); }
+.mp-err { color: #f0883e; }
+.mp-refresh-btn {
+  background: none;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.15));
+  border-radius: 6px;
+  color: var(--muted, #8b949e);
+  cursor: pointer;
+  padding: 2px 8px;
+  font-size: 12px;
+}
+.mp-refresh-btn:hover { color: var(--text, #c9d1d9); }

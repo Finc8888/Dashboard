@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/panels.css">
   <!-- Widget CSS -->
   <link rel="stylesheet" href="css/widgets/quote.css">
+  <link rel="stylesheet" href="css/widgets/monthly-payments.css">
   <link rel="stylesheet" href="css/widgets/personal-bar.css">
   <link rel="stylesheet" href="css/widgets/schedule.css">
   <link rel="stylesheet" href="css/widgets/todo.css">
@@ -547,6 +548,17 @@
       <div class="target-list" id="target-list-container"></div>
     </div>
 
+    <!-- Monthly Payments -->
+    <div class="card" data-widget="monthly-payments">
+      <div class="card-title-row">
+        <span class="card-title">💳 Ежемесячные платежи</span>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button class="mp-refresh-btn" onclick="mpLoad()" title="Обновить">↻</button>
+        </div>
+      </div>
+      <div id="mp-body" class="mp-body"></div>
+    </div>
+
     <!-- Assembla Tickets -->
     <div class="card" data-widget="assembla">
       <div class="card-title-row">
@@ -699,6 +711,7 @@
 <script src="js/widgets/scratchpad.js"></script>
 <script src="js/widgets/server-build.js"></script>
 <script src="js/widgets/ai-assistant.js"></script>
+<script src="js/widgets/monthly-payments.js"></script>
 
 <!-- Core (post-widget, depends on widget functions) -->
 <script src="js/core/projects.js"></script>
