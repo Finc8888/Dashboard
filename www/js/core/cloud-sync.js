@@ -37,10 +37,17 @@ function csSetBusy(busy) {
   if (down) down.disabled = busy;
 }
 
+// Сессия истекла: сообщить и перезагрузить страницу — initAuth покажет форму входа
+function csSessionExpired() {
+  csSetStatus('🔒 Сессия истекла — перезагружаю страницу входа…');
+  setTimeout(() => { window.location.href = '/?redirect=/'; }, 1200);
+}
+
 async function refreshServerMeta() {
   try {
     const r = await fetch(SYNC_STATE_URL + '?meta=1', { credentials: 'include' });
-    if (r.status === 404 || r.status === 401) { csSetStatus('На сервере: <b>пусто</b>'); return; }
+    if (r.status === 401) { csSessionExpired(); return; }
+    if (r.status === 404) { csSetStatus('На сервере: <b>пусто</b>'); return; }
     if (!r.ok) { csSetStatus('Сервер недоступен'); return; }
     const j = await r.json();
     csSetStatus('На сервере: <b>' + (j.updated_at ? formatSyncTime(j.updated_at) : 'пусто') + '</b>');
@@ -64,6 +71,7 @@ async function cloudSyncUpload() {
       body: JSON.stringify({ data })
     });
     if (r.status === 413) { csSetStatus('❌ Слишком большой снапшот (>1 МБ)'); csSetBusy(false); return; }
+    if (r.status === 401) { csSetBusy(false); csSessionExpired(); return; }
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
     csSetStatus('✅ Сохранено: ' + formatSyncTime(j.updated_at) + ' · ключей: ' + j.keys);
@@ -78,6 +86,7 @@ async function cloudSyncDownload() {
   csSetStatus('Загрузка…');
   try {
     const r = await fetch(SYNC_STATE_URL, { credentials: 'include' });
+    if (r.status === 401) { csSetBusy(false); csSessionExpired(); return; }
     if (r.status === 404) { csSetStatus('На сервере пока нет сохранённого состояния'); csSetBusy(false); return; }
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
