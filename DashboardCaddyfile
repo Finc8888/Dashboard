@@ -19,6 +19,17 @@
         }
     }
 
+    # -- Linear API proxy (Work tasks widget; token in Authorization header) --
+    handle /api/linear/* {
+        forward_auth auth-gateway:8080 {
+            uri /api/auth/verify
+        }
+        uri strip_prefix /api/linear
+        reverse_proxy https://api.linear.app {
+            header_up Host api.linear.app
+        }
+    }
+
     handle /data/training_schedule.csv {
         root * /srv/5run
         rewrite * /training_schedule.csv

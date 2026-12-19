@@ -10,7 +10,7 @@
 const WT_CFG_KEY     = 'prod_worktasks_config_v1';
 const WT_OLD_KEY     = 'prod_assembla_config_v1'; // мигрируется при первом чтении
 const ASSEMBLA_PROXY = 'http://localhost:3131';
-const LINEAR_API     = 'https://api.linear.app/graphql';
+const LINEAR_API     = '/api/linear/graphql'; // same-origin прокси в Caddyfile → api.linear.app
 
 const _aS = {
   tickets: [],
@@ -246,13 +246,15 @@ const WT_ASSEMBLA = {
   },
 };
 
-// ── Linear adapter (GraphQL напрямую из браузера) ─────────────────────────
+// ── Linear adapter (GraphQL через same-origin прокси /api/linear) ────────
 async function _lGql(query, variables) {
   const cfg = _aCfg();
+  // персональный ключ ходит как Authorization: lin_api_…; прощаем вставку с "Bearer "
+  const token = (cfg.linearToken || '').replace(/^Bearer\s+/i, '');
   const res = await fetch(LINEAR_API, {
     method: 'POST',
     headers: {
-      'Authorization': 'Bearer ' + (cfg.linearToken || ''),
+      'Authorization': token,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({ query, variables: variables || {} }),
@@ -278,7 +280,7 @@ async function _lGql(query, variables) {
 
 const L_Q_TEAMS  = 'query { teams(first: 100) { nodes { id name key } } }';
 
-const L_Q_STATES = 'query($teamId: UUID!) { team(id: $teamId) { id name '
+const L_Q_STATES = 'query($teamId: String!) { team(id: $teamId) { id name '
   + 'states(first: 50) { nodes { id name type position } } } }';
 
 const L_Q_LIST = 'query($filter: IssueFilter) { issues(filter: $filter, first: 100, '
@@ -291,7 +293,7 @@ const L_Q_DETAIL = 'query($id: String!) { issue(id: $id) { id number identifier 
   + 'assignee { name displayName } creator { name displayName } team { name } '
   + 'comments(first: 100) { nodes { id body createdAt user { name displayName } } } } }';
 
-const L_M_STATUS  = 'mutation($id: UUID!, $stateId: UUID!) { '
+const L_M_STATUS  = 'mutation($id: String!, $stateId: String!) { '
   + 'issueUpdate(id: $id, input: { stateId: $stateId }) { success } }';
 
 const L_M_COMMENT = 'mutation($issueId: String!, $body: String!) { '
