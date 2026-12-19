@@ -302,7 +302,7 @@ const L_M_COMMENT = 'mutation($issueId: String!, $body: String!) { '
 function _lLinearFilter(cfg, opts) {
   const f = { team: { id: { eq: cfg.teamId } } };
   if (opts.search) f.title = { containsIgnoreCase: opts.search };
-  if (opts.report === 'mine') f.assignee = { isMe: true };
+  if (opts.report === 'mine') f.assignee = { isMe: { eq: true } };
   return f;
 }
 
