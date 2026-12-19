@@ -417,13 +417,17 @@ mindmap
       Per-target progress bar + steps counter
       Celebration overlay upon completing all steps
       Expand / collapse steps
-    Assembla Tickets
-      Proxy via localhost:3131 (assembla-viewer)
-      Ticket list with filter status / report / sort
-      Detailed ticket view + comments
-      Status change via PUT API
-      Add comments
-      Settings: apiKey, apiSecret, spaceId (in localStorage)
+    Work Tasks (Assembla / Linear) — platform chosen in widget settings
+      Assembla: REST via localhost:3131 proxy (assembla-viewer, runs locally)
+      Linear: direct GraphQL to api.linear.app (CORS allowed, no proxy)
+      Issue list with filter status / report / sort
+      Detailed issue view + comments
+      Status change (Assembla PUT status string; Linear issueUpdate stateId)
+      Add comments (Assembla POST ticket_comment; Linear commentCreate)
+      Settings in localStorage (prod_worktasks_config_v1):
+        { platform, apiKey, apiSecret, spaceId } — Assembla
+        { platform, linearToken, teamId } — Linear (teams dropdown in settings)
+      Old prod_assembla_config_v1 migrated to prod_worktasks_config_v1 on first read
     Server Build
       Editable components table (CRUD)
       Status workflow (select → selected → in cart → ordered → bought)
@@ -493,7 +497,7 @@ mindmap
 | `prod_schedule_labels_v1` | `{index: {label, sub}}` | Custom schedule slot names |
 | `prod_reading_books_v1` | `[{id, title, author, type, subItems?}]` | User reading list |
 | `prod_reading_v1` | `{bookId: {status, page, startedAt}}` | Reading progress (including sub-items of collections/trilogies) |
-| `prod_assembla_config_v1` | `{apiKey, apiSecret, spaceId}` | Assembla widget config (API keys, space ID) |
+| `prod_worktasks_config_v1` | `{platform, apiKey, apiSecret, spaceId, linearToken, teamId}` | Work Tasks widget config (Assembla / Linear; migrated from `prod_assembla_config_v1`) |
 | `prod_targets_v1` | `[{id, title, createdAt}]` | Goals with step-by-step plan (CRUD) |
 | `prod_target_steps_v1` | `{targetId: [{id, title, done, createdAt}]}` | Steps for each goal (nested CRUD) |
 | `prod_running_v1` | `{distId: [{secs, date, addedAt}]}` | Running results |

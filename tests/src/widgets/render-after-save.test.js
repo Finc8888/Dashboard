@@ -37,6 +37,7 @@ beforeAll(() => {
   loadWidget('stats.js');
   loadWidget('server-build.js');
   loadWidget('scratchpad.js');
+  loadWidget('work-tasks.js');
   applyWidgetConfigSync();
 });
 
@@ -1050,5 +1051,33 @@ describe('Scratchpad — CRUD', () => {
     toggleScratchpadHistory(); // open
     toggleScratchpadHistory(); // close
     expect(document.getElementById('scratchpad-history').style.display).toBe('none');
+  });
+});
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  Work Tasks (Assembla / Linear)
+// ═══════════════════════════════════════════════════════════════════════════
+describe('Work Tasks — save settings + render', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    document.body.innerHTML = `
+      <div id="a-ticket-list"></div>
+      <input id="a-cfg-platform" value="linear" />
+      <input id="a-cfg-key" value="" />
+      <input id="a-cfg-secret" value="" />
+      <input id="a-cfg-space" value="" />
+      <input id="a-cfg-ltoken" value="" />
+      <select id="a-cfg-team"><option value="" selected></option></select>
+    `;
+  });
+
+  test('aSaveSettings saves config and renders unconfigured state', () => {
+    const spy = jest.spyOn(window, 'renderWorkTasks');
+    aSaveSettings();
+    const cfg = JSON.parse(localStorage.getItem('prod_worktasks_config_v1'));
+    expect(cfg.platform).toBe('linear');
+    // Linear without token/team → unconfigured → renderWorkTasks fires
+    expect(spy).toHaveBeenCalled();
   });
 });

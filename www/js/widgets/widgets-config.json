@@ -459,14 +459,14 @@
     }
   },
   {
-    "id": "assembla",
-    "label": "Тикеты Assembla",
+    "id": "work-tasks",
+    "label": "Work tasks",
     "zone": "full-width",
     "storageKeys": [
-      "prod_assembla_config_v1"
+      "prod_worktasks_config_v1"
     ],
     "defaults": {
-      "prod_assembla_config_v1": {}
+      "prod_worktasks_config_v1": {}
     }
   },
   {

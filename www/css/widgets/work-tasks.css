@@ -507,6 +507,16 @@
   transition: border-color .15s;
 }
 .a-field input:focus { border-color: var(--cyan); }
+.a-field select {
+  width: 100%;
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 13px;
+}
+.a-field select:focus { border-color: var(--cyan); outline: none; }
 
 .a-modal-actions {
   display: flex;
