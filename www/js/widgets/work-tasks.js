@@ -261,6 +261,15 @@ async function _lGql(query, variables) {
   try { json = await res.json(); } catch { json = null; }
   if (!json) throw new Error(`HTTP ${res.status}`);
   if (json.errors && json.errors.length) {
+    const ext = (json.errors[0] && json.errors[0].extensions) || {};
+    const kind = String(ext.type || ext.code || '').toLowerCase();
+    const status = ext.statusCode || res.status;
+    if (kind.includes('authentication') || status === 401) {
+      throw new Error('Токен Linear недействителен (HTTP 401)');
+    }
+    if (kind.includes('authorization') || status === 403) {
+      throw new Error('Недостаточно прав у API-ключа Linear для этого действия');
+    }
     throw new Error(json.errors.map(e => e.message).join('; '));
   }
   if (!json.data) throw new Error(`HTTP ${res.status}`);
