@@ -35,10 +35,11 @@ function mpRowHtml(r) {
     : escHtml(r.amount || '—');
   const icon = r.status === 'paid' ? '✅' : '⬜';
   const due = r.due ? '<div class="mp-due">' + escHtml(r.due) + '</div>' : '';
+  const until = r.until ? '<div class="mp-until">' + escHtml(r.until) + '</div>' : '';
   return '<tr class="' + cls.join(' ') + '">' +
     '<td class="mp-icon">' + escHtml(r.icon || '📌') + '</td>' +
     '<td class="mp-name">' + escHtml(r.name) + warn + '</td>' +
-    '<td class="mp-amount">' + amount + due + '</td>' +
+    '<td class="mp-amount">' + amount + due + until + '</td>' +
     '<td class="mp-status">' + icon + '</td>' +
     '</tr>';
 }
