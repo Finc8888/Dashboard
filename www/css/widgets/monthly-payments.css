@@ -28,6 +28,11 @@
 .mp-row.mp-paid .mp-amount { color: var(--muted, #8b949e); }
 .mp-row.mp-overdue .mp-name { color: #f0883e; }
 .mp-unknown { color: #f0883e; font-style: italic; }
+.mp-due {
+  margin-top: 2px;
+  font-size: 10px;
+  color: var(--muted, #8b949e);
+}
 .mp-summary {
   margin-top: 10px;
   font-size: 11px;
