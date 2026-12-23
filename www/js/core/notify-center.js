@@ -13,6 +13,11 @@ const NC_MAX_POPUPS = 3;
 
 let ncPanelOpen = false;
 let ncData = null;
+// Последний id, успешно отправленный в mark-read. Сервер в каждом ответе
+// эхом возвращает свой last_read — сравнение ловит ответы, посчитанные
+// ДО продвижения указателя (гонка open-панели/опроса), и не даёт им
+// «воскрешать» бейдж.
+let ncReadThrough = null;
 // При первом визите не будем засыпать пользователя всей историей:
 // запоминаем максимум, ничего не всплывает.
 let ncLastFired = (() => {
@@ -32,6 +37,13 @@ function ncUpdateBadge(count) {
 }
 
 function ncFireBrowserPush(items) {
+  // Миграция 23.12.2026: ids переведены с нано- на микросекунды (точность
+  // JS-чисел). Старое сохранённое значение нано-масштаба (> 2^53) сделало
+  // бы все новые id «не свежими» навсегда — сбрасываем один раз.
+  if (ncLastFired !== null && ncLastFired > Number.MAX_SAFE_INTEGER) {
+    ncLastFired = null;
+    localStorage.removeItem(NC_FIRED_KEY);
+  }
   if (ncLastFired === null) {
     // Первая загрузка: просто зафиксировать позицию, без всплывашек.
     ncLastFired = items.reduce((m, n) => Math.max(m, n.id), 0);
@@ -52,9 +64,16 @@ async function ncFetch() {
     const r = await fetch('/api/notifications', { headers: { 'Accept': 'application/json' } });
     if (r.status === 401) { ncData = null; ncUpdateBadge(0); return; }
     if (!r.ok) return;
-    ncData = await r.json();
-    ncUpdateBadge(ncData.unread || 0);
-    ncFireBrowserPush(ncData.notifications || []);
+    const data = await r.json();
+    ncData = data;
+    // Бейдж считаем локально от max(last_read сервера, наш mark-read):
+    // устаревший ответ (обработан сервером до mark-read) не может показать
+    // непрочитанными уже прочитанные уведомления, а действительно новые
+    // (id > through) честно посчитаются.
+    const through = Math.max(data.last_read || 0, ncReadThrough || 0);
+    const unread = (data.notifications || []).reduce((c, n) => c + (n.id > through ? 1 : 0), 0);
+    ncUpdateBadge(unread);
+    ncFireBrowserPush(data.notifications || []);
     if (ncPanelOpen) ncRenderList();
   } catch (e) {
     /* сеть/шлюз недоступны — тихо ждём следующего опроса */
@@ -97,25 +116,30 @@ function ncRenderList() {
 async function ncMarkRead() {
   const items = (ncData && ncData.notifications) || [];
   const lastId = items.reduce((m, n) => Math.max(m, n.id), 0);
+  if (!lastId || (ncReadThrough !== null && lastId <= ncReadThrough)) {
+    ncUpdateBadge(0); // уже помечено — только спрятать бейдж
+    return;
+  }
   try {
-    await fetch('/api/notifications/read', {
+    const r = await fetch('/api/notifications/read', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ last_read: lastId }),
     });
+    if (r.ok) ncReadThrough = lastId;
   } catch (e) { /* повторим при следующем открытии */ }
   ncUpdateBadge(0);
 }
 
-function toggleNotifPanel() {
+async function toggleNotifPanel() {
   ncPanelOpen = !ncPanelOpen;
   const panel = document.getElementById('notif-panel');
   if (!panel) return;
   panel.style.display = ncPanelOpen ? 'flex' : 'none';
   if (ncPanelOpen) {
     ncRenderList();
-    ncMarkRead();
-    ncFetch();
+    await ncMarkRead(); // указатель продвигаем ДО следующего GET
+    await ncFetch();    // свежая лента уже с учётом mark-read
   }
 }
 
