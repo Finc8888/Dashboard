@@ -3,7 +3,9 @@
 // ── Monthly Payments Widget ─────────────────────────────────────────────
 // Данные: /data/monthly_payments.json — генерируется payments_dashboard.py
 // (TARS, skill monthly-payments; авто после payments.py pay + daily cron).
-// Виджет read-only: источник истины — payments.json, правки статусов через TARS.
+// Секция «Доходы» (d.income) — income.py/income_dashboard.py (TARS,
+// skill monthly-income; авто после income.py add + тот же daily cron).
+// Виджет read-only: источники истины — payments.json и income.json, правки через TARS.
 
 const MP_DATA_URL = '/data/monthly_payments.json';
 const _mpS = { data: null, loading: false, error: null };
@@ -44,6 +46,21 @@ function mpRowHtml(r) {
     '</tr>';
 }
 
+function mpIncomeRowHtml(r) {
+  const received = r.status === 'received';
+  const cls = ['mp-row', 'mp-inc-row'];
+  if (received) cls.push('mp-inc-received');
+  const icon = received ? '✅' : '⬜';
+  const amount = r.amount || '—';
+  const date = r.date ? '<span class="mp-inc-date">' + escHtml(r.date) + '</span>' : '';
+  return '<tr class="' + cls.join(' ') + '">' +
+    '<td class="mp-icon">' + escHtml(r.icon || '📌') + '</td>' +
+    '<td class="mp-name">' + escHtml(r.name) + '</td>' +
+    '<td class="mp-amount">' + escHtml(amount) + date + '</td>' +
+    '<td class="mp-status">' + icon + '</td>' +
+    '</tr>';
+}
+
 function mpSummaryHtml(lines) {
   if (!lines || !lines.length) return '';
   return '<div class="mp-summary">' + lines.map(function (l) {
@@ -52,6 +69,33 @@ function mpSummaryHtml(lines) {
     const cls = isSub ? 'mp-sub' : 'mp-main';
     return '<div class="' + cls + '">' + escHtml(clean) + '</div>';
   }).join('') + '</div>';
+}
+
+function mpIncomeHtml(inc) {
+  if (!inc) return '';
+  if (inc.error) {
+    return '<div class="mp-section-title">💰 Доходы</div>' +
+      '<div class="mp-note mp-err">⚠️ ' + escHtml(inc.error) + '</div>';
+  }
+  let h = '<div class="mp-section-title">💰 Доходы</div>';
+  const rows = (Array.isArray(inc.rows) ? inc.rows : [])
+    .concat(Array.isArray(inc.oneoff_rows) ? inc.oneoff_rows : [])
+    .map(mpIncomeRowHtml).join('');
+  if (rows) h += '<table class="mp-table"><tbody>' + rows + '</tbody></table>';
+  h += mpSummaryHtml(inc.summary_lines);
+  if (Array.isArray(inc.history_lines) && inc.history_lines.length) {
+    h += '<div class="mp-section-title mp-hist-title">📈 История месяцев (факт)</div>' +
+      '<div class="mp-history">' +
+      inc.history_lines.map(function (l) {
+        return '<div class="mp-hist-line">' + escHtml(l) + '</div>';
+      }).join('') +
+      '</div>';
+  }
+  if (Array.isArray(inc.ratio_lines) && inc.ratio_lines.length) {
+    const ratioCls = (inc.closed === true) ? 'mp-ratio mp-ratio-ok' : 'mp-ratio';
+    h += '<div class="' + ratioCls + '">' + mpSummaryHtml(inc.ratio_lines) + '</div>';
+  }
+  return h;
 }
 
 function renderMonthlyPayments() {
@@ -74,6 +118,7 @@ function renderMonthlyPayments() {
   box.innerHTML = monthHtml +
     '<table class="mp-table"><tbody>' + rows + '</tbody></table>' +
     mpSummaryHtml(d.summary_lines) +
+    mpIncomeHtml(d.income) +
     '<div class="mp-updated">обновлено ' + escHtml(updated) + '</div>';
 }
 
