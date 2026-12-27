@@ -80,6 +80,19 @@ describe('Monthly Payments — render', () => {
     expect(html).toContain('mp-ratio'); // блок соотношения отрисован
   });
 
+  test('renders savings line when living costs present in ratio_lines', () => {
+    const inc = JSON.parse(JSON.stringify(INCOME_FIXTURE));
+    inc.ratio_lines = [
+      '⚖️ **Доход** ≈130 500.00р · **Расход** ≈68 047.14р · **Сальдо** +62 452.86р',
+      '   📥 −проживание ≈29 494.00р → можно отложить 32 958.86р',
+    ];
+    _mpS.data = Object.assign(JSON.parse(JSON.stringify(PAYMENTS_FIXTURE)), { income: inc });
+    renderMonthlyPayments();
+    const html = document.getElementById('mp-body').innerHTML;
+    expect(html).toContain('можно отложить 32 958.86р');
+    expect(html).toContain('mp-sub'); // строка с отступом рисуется как саб-строка
+  });
+
   test('ratio block is green (mp-ratio-ok) when month is closed', () => {
     const inc = JSON.parse(JSON.stringify(INCOME_FIXTURE));
     inc.closed = true;
