@@ -15,10 +15,10 @@ const INCOME_FIXTURE = {
   ],
   ratio_lines: [
     '⚖️ **Доход** ≈130 000.00р · **Расход** ≈68 147.14р · **Сальдо** +61 852.86р',
-    '   покрытие расходов доходом: 191%',
+    '   📊 от дохода: обязательные 52% · проживание 23% · отложено 25%',
     '   (предварительно — месяц не закрыт)',
   ],
-  coverage_pct: 191,
+  income_split: { mandatory_pct: 52, living_pct: 23, saved_pct: 25 },
   closed: false,
   history_lines: [
     'Ноябрь 2026: 130 000.00р − 78 495.21р = +51 504.79р',
@@ -76,7 +76,7 @@ describe('Monthly Payments — render', () => {
     expect(html).toContain('25.12.2026');
     expect(html).toContain('Пай (деревня)');
     expect(html).toContain('Поступило: 42 000.00р из ≈130 000.00р');
-    expect(html).toContain('покрытие расходов доходом: 191%');
+    expect(html).toContain('от дохода: обязательные 52%');
     expect(html).toContain('mp-ratio'); // блок соотношения отрисован
   });
 
